@@ -18,12 +18,16 @@ export interface ResizerOptions {
   maxHeight?: number;
   /** Callback when dimensions change */
   onResize?: (width: number, height: number) => void;
+  /** Enable smooth transitions for preset changes */
+  animatePresets?: boolean;
 }
 
 export interface Breakpoint {
   name: string;
   width: number;
   height: number;
+  /** If true, this breakpoint fills available space */
+  fullScreen?: boolean;
 }
 
 export const DEFAULT_BREAKPOINTS: Breakpoint[] = [
@@ -33,6 +37,7 @@ export const DEFAULT_BREAKPOINTS: Breakpoint[] = [
   { name: 'Tablet', width: 768, height: 1024 },
   { name: 'Laptop', width: 1024, height: 768 },
   { name: 'Desktop', width: 1440, height: 900 },
+  { name: 'Full', width: 0, height: 0, fullScreen: true },
 ];
 
 export interface ResizerElements {
@@ -43,7 +48,14 @@ export interface ResizerElements {
   handleBottom: HTMLDivElement;
   handleCorner: HTMLDivElement;
   dimensionLabel: HTMLDivElement;
+  /** Set dimensions with optional animation */
+  setSize: (width: number | 'full', height: number | 'full', animate?: boolean) => void;
+  /** Check if currently in full screen mode */
+  isFullScreen: () => boolean;
 }
+
+/** CSS for smooth transitions */
+const TRANSITION_STYLE = 'width 0.3s ease, height 0.3s ease';
 
 /**
  * Create a resizable container.
@@ -57,7 +69,10 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
     maxWidth = 2000,
     maxHeight = 2000,
     onResize,
+    animatePresets = true,
   } = options;
+
+  let isFullScreenMode = false;
 
   // Wrapper for the whole resizer
   const wrapper = document.createElement('div');
@@ -75,6 +90,7 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
   // Content area inside the container
   const content = document.createElement('div');
   content.className = 'catalogue-resizer-content';
+  content.style.cssText = 'container-type: inline-size; width: 100%; height: 100%;';
   container.appendChild(content);
 
   // Resize handles
@@ -97,8 +113,17 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
   container.appendChild(dimensionLabel);
 
   const updateDimensionLabel = () => {
-    const rect = container.getBoundingClientRect();
-    dimensionLabel.textContent = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
+    if (isFullScreenMode) {
+      dimensionLabel.textContent = 'Full Screen';
+    } else {
+      const rect = container.getBoundingClientRect();
+      dimensionLabel.textContent = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
+    }
+  };
+
+  // Enable/disable transition
+  const setTransition = (enabled: boolean) => {
+    container.style.transition = enabled ? TRANSITION_STYLE : 'none';
   };
 
   // Resize logic
@@ -110,6 +135,12 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
   let resizeMode: 'right' | 'bottom' | 'corner' = 'corner';
 
   const onMouseDown = (e: MouseEvent, mode: 'right' | 'bottom' | 'corner') => {
+    // Exit full screen mode when manually resizing
+    if (isFullScreenMode) {
+      isFullScreenMode = false;
+      container.classList.remove('catalogue-resizer-fullscreen');
+    }
+
     isResizing = true;
     resizeMode = mode;
     startX = e.clientX;
@@ -117,6 +148,10 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
     const rect = container.getBoundingClientRect();
     startWidth = rect.width;
     startHeight = rect.height;
+
+    // Disable transition during drag
+    setTransition(false);
+
     document.body.style.cursor = mode === 'corner' ? 'nwse-resize' : mode === 'right' ? 'ew-resize' : 'ns-resize';
     document.body.style.userSelect = 'none';
     e.preventDefault();
@@ -163,8 +198,41 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
 
   wrapper.appendChild(container);
 
+  // Update dimension label after transition ends
+  container.addEventListener('transitionend', updateDimensionLabel);
+
   // Initial dimension update
   requestAnimationFrame(updateDimensionLabel);
+
+  // Set size method with animation support
+  const setSize = (width: number | 'full', height: number | 'full', animate = animatePresets) => {
+    if (width === 'full' || height === 'full') {
+      // Full screen mode
+      isFullScreenMode = true;
+      container.classList.add('catalogue-resizer-fullscreen');
+      setTransition(animate);
+      container.style.width = '100%';
+      container.style.height = '100%';
+      updateDimensionLabel();
+
+      // Get actual dimensions after layout
+      requestAnimationFrame(() => {
+        const rect = container.getBoundingClientRect();
+        onResize?.(rect.width, rect.height);
+      });
+    } else {
+      // Fixed size mode
+      isFullScreenMode = false;
+      container.classList.remove('catalogue-resizer-fullscreen');
+      setTransition(animate);
+      container.style.width = `${width}px`;
+      container.style.height = `${height}px`;
+      updateDimensionLabel();
+      onResize?.(width, height);
+    }
+  };
+
+  const isFullScreen = () => isFullScreenMode;
 
   return {
     wrapper,
@@ -174,6 +242,8 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
     handleBottom,
     handleCorner,
     dimensionLabel,
+    setSize,
+    isFullScreen,
   };
 }
 
@@ -188,17 +258,27 @@ export function createBreakpointPresets(
   const presets = document.createElement('div');
   presets.className = 'catalogue-breakpoint-presets';
 
+  let activeButton: HTMLButtonElement | null = null;
+
   for (const bp of breakpoints) {
     const button = document.createElement('button');
     button.className = 'catalogue-breakpoint-button';
     button.textContent = bp.name;
-    button.title = `${bp.width} × ${bp.height}`;
+    button.title = bp.fullScreen ? 'Fill available space' : `${bp.width} × ${bp.height}`;
     button.type = 'button';
 
     button.addEventListener('click', () => {
-      resizer.container.style.width = `${bp.width}px`;
-      resizer.container.style.height = `${bp.height}px`;
-      resizer.dimensionLabel.textContent = `${bp.width} × ${bp.height}`;
+      // Update active state
+      activeButton?.classList.remove('active');
+      button.classList.add('active');
+      activeButton = button;
+
+      if (bp.fullScreen) {
+        resizer.setSize('full', 'full', true);
+      } else {
+        resizer.setSize(bp.width, bp.height, true);
+        resizer.dimensionLabel.textContent = `${bp.width} × ${bp.height}`;
+      }
       onSelect?.(bp);
     });
 
@@ -213,10 +293,129 @@ export function createBreakpointPresets(
  */
 export function setResizerDimensions(
   resizer: ResizerElements,
-  width: number,
-  height: number
+  width: number | 'full',
+  height: number | 'full',
+  animate = true
 ): void {
-  resizer.container.style.width = `${width}px`;
-  resizer.container.style.height = `${height}px`;
-  resizer.dimensionLabel.textContent = `${width} × ${height}`;
+  resizer.setSize(width, height, animate);
+}
+
+/**
+ * Get CSS styles for the resizer component.
+ */
+export function getResizerStyles(): string {
+  return `
+    .catalogue-resizer-wrapper {
+      display: flex;
+      justify-content: center;
+      padding: 1rem;
+      min-height: 200px;
+      background: var(--catalogue-bg-secondary, #f5f5f5);
+    }
+
+    .catalogue-resizer {
+      position: relative;
+      background: var(--catalogue-bg, #fff);
+      border: 1px solid var(--catalogue-border, #e0e0e0);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .catalogue-resizer-fullscreen {
+      border-radius: 0;
+    }
+
+    .catalogue-resizer-content {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+    }
+
+    .catalogue-resizer-handle {
+      position: absolute;
+      background: transparent;
+      z-index: 10;
+    }
+
+    .catalogue-resizer-handle-right {
+      top: 0;
+      right: -4px;
+      width: 8px;
+      height: 100%;
+      cursor: ew-resize;
+    }
+
+    .catalogue-resizer-handle-bottom {
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      cursor: ns-resize;
+    }
+
+    .catalogue-resizer-handle-corner {
+      bottom: -4px;
+      right: -4px;
+      width: 16px;
+      height: 16px;
+      cursor: nwse-resize;
+    }
+
+    .catalogue-resizer-handle-corner::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--catalogue-border, #ccc);
+      border-bottom: 2px solid var(--catalogue-border, #ccc);
+    }
+
+    .catalogue-resizer-dimensions {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-family: monospace;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      border-radius: 3px;
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .catalogue-breakpoint-presets {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 0.5rem;
+      background: var(--catalogue-bg, #fff);
+      border-bottom: 1px solid var(--catalogue-border, #e0e0e0);
+    }
+
+    .catalogue-breakpoint-button {
+      padding: 0.25rem 0.75rem;
+      font-size: 0.8rem;
+      border: 1px solid var(--catalogue-border, #ddd);
+      border-radius: 4px;
+      background: var(--catalogue-bg, #fff);
+      color: var(--catalogue-text, #333);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .catalogue-breakpoint-button:hover {
+      background: var(--catalogue-bg-hover, #f0f0f0);
+      border-color: var(--catalogue-border-hover, #bbb);
+    }
+
+    .catalogue-breakpoint-button.active {
+      background: var(--catalogue-primary, #3b82f6);
+      border-color: var(--catalogue-primary, #3b82f6);
+      color: #fff;
+    }
+  `;
 }
