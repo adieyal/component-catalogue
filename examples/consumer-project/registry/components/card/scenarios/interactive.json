@@ -1,0 +1,30 @@
+{
+  "id": "card-interactive",
+  "title": "Interactive Card",
+  "description": "A card that responds to hover interactions",
+  "componentId": "card",
+  "render": {
+    "element": "example-card",
+    "attrs": {
+      "elevation": "medium",
+      "interactive": true
+    },
+    "slots": {
+      "header": {
+        "element": "h3",
+        "attrs": { "style": "margin: 0; font-size: 18px;" },
+        "text": "Hover over me"
+      },
+      "default": {
+        "element": "p",
+        "attrs": { "style": "margin: 0; color: #666;" },
+        "text": "This card lifts up when you hover over it, indicating it can be clicked."
+      },
+      "footer": {
+        "element": "span",
+        "attrs": { "style": "font-size: 12px; color: #3b82f6;" },
+        "text": "Click to view details →"
+      }
+    }
+  }
+}

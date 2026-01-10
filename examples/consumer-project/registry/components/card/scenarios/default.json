@@ -1,0 +1,30 @@
+{
+  "id": "card-default",
+  "title": "Default Card",
+  "description": "A basic card with header, content, and footer",
+  "componentId": "card",
+  "primary": true,
+  "render": {
+    "element": "example-card",
+    "attrs": {
+      "elevation": "medium"
+    },
+    "slots": {
+      "header": {
+        "element": "h3",
+        "attrs": { "style": "margin: 0; font-size: 18px;" },
+        "text": "Card Title"
+      },
+      "default": {
+        "element": "p",
+        "attrs": { "style": "margin: 0; color: #666;" },
+        "text": "This is the card content. Cards are useful for grouping related information together."
+      },
+      "footer": {
+        "element": "span",
+        "attrs": { "style": "font-size: 12px; color: #999;" },
+        "text": "Last updated: Today"
+      }
+    }
+  }
+}

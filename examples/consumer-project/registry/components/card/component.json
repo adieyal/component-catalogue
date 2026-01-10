@@ -1,0 +1,27 @@
+{
+  "id": "card",
+  "title": "Card",
+  "status": "stable",
+  "kind": "standalone",
+  "description": "A container component for grouping related content with optional elevation and interactivity.",
+  "tags": ["container", "layout"],
+  "exports": {
+    "customElement": "example-card"
+  },
+  "playground": {
+    "primaryScenarioId": "card-default",
+    "controls": {
+      "elevation": {
+        "type": "select",
+        "label": "Elevation",
+        "defaultValue": "medium",
+        "options": ["low", "medium", "high"]
+      },
+      "interactive": {
+        "type": "boolean",
+        "label": "Interactive",
+        "defaultValue": false
+      }
+    }
+  }
+}

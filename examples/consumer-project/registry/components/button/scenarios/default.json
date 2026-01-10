@@ -1,0 +1,17 @@
+{
+  "id": "button-default",
+  "title": "Default Button",
+  "description": "The default primary button",
+  "componentId": "button",
+  "primary": true,
+  "render": {
+    "element": "example-button",
+    "attrs": {
+      "variant": "primary",
+      "size": "medium"
+    },
+    "slots": {
+      "default": "Click me"
+    }
+  }
+}

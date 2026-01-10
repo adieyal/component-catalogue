@@ -1,0 +1,14 @@
+{
+  "id": "alert-default",
+  "title": "Default",
+  "description": "Default state of Alert Box",
+  "componentId": "alert",
+  "primary": true,
+  "render": {
+    "element": "x-alert",
+    "attrs": {},
+    "slots": {
+      "default": "Alert Box content"
+    }
+  }
+}

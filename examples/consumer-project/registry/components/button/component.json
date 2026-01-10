@@ -1,0 +1,33 @@
+{
+  "id": "button",
+  "title": "Button",
+  "status": "stable",
+  "kind": "standalone",
+  "description": "A versatile button component with multiple variants and sizes.",
+  "tags": ["form", "action", "interactive"],
+  "exports": {
+    "customElement": "example-button"
+  },
+  "playground": {
+    "primaryScenarioId": "button-default",
+    "controls": {
+      "variant": {
+        "type": "select",
+        "label": "Variant",
+        "defaultValue": "primary",
+        "options": ["primary", "secondary", "outline", "danger"]
+      },
+      "size": {
+        "type": "select",
+        "label": "Size",
+        "defaultValue": "medium",
+        "options": ["small", "medium", "large"]
+      },
+      "disabled": {
+        "type": "boolean",
+        "label": "Disabled",
+        "defaultValue": false
+      }
+    }
+  }
+}

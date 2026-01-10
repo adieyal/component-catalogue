@@ -1,0 +1,16 @@
+{
+  "id": "button-disabled",
+  "title": "Disabled Button",
+  "description": "Button in disabled state",
+  "componentId": "button",
+  "render": {
+    "element": "example-button",
+    "attrs": {
+      "variant": "primary",
+      "disabled": true
+    },
+    "slots": {
+      "default": "Disabled"
+    }
+  }
+}

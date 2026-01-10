@@ -1,0 +1,34 @@
+{
+  "id": "button-variants",
+  "title": "Button Variants",
+  "description": "All button variants displayed together",
+  "componentId": "button",
+  "render": {
+    "element": "div",
+    "attrs": {
+      "style": "display: flex; gap: 12px; flex-wrap: wrap;"
+    },
+    "children": [
+      {
+        "element": "example-button",
+        "attrs": { "variant": "primary" },
+        "slots": { "default": "Primary" }
+      },
+      {
+        "element": "example-button",
+        "attrs": { "variant": "secondary" },
+        "slots": { "default": "Secondary" }
+      },
+      {
+        "element": "example-button",
+        "attrs": { "variant": "outline" },
+        "slots": { "default": "Outline" }
+      },
+      {
+        "element": "example-button",
+        "attrs": { "variant": "danger" },
+        "slots": { "default": "Danger" }
+      }
+    ]
+  }
+}

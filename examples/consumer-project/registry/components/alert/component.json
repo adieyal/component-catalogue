@@ -1,0 +1,15 @@
+{
+  "id": "alert",
+  "title": "Alert Box",
+  "status": "beta",
+  "kind": "standalone",
+  "description": "TODO: Add description for Alert Box",
+  "tags": [],
+  "exports": {
+    "customElement": "x-alert"
+  },
+  "playground": {
+    "primaryScenarioId": "alert-default",
+    "controls": {}
+  }
+}

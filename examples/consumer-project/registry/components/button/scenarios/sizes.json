@@ -1,0 +1,29 @@
+{
+  "id": "button-sizes",
+  "title": "Button Sizes",
+  "description": "All button sizes displayed together",
+  "componentId": "button",
+  "render": {
+    "element": "div",
+    "attrs": {
+      "style": "display: flex; gap: 12px; align-items: center;"
+    },
+    "children": [
+      {
+        "element": "example-button",
+        "attrs": { "size": "small" },
+        "slots": { "default": "Small" }
+      },
+      {
+        "element": "example-button",
+        "attrs": { "size": "medium" },
+        "slots": { "default": "Medium" }
+      },
+      {
+        "element": "example-button",
+        "attrs": { "size": "large" },
+        "slots": { "default": "Large" }
+      }
+    ]
+  }
+}
