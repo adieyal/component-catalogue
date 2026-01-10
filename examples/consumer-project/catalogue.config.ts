@@ -5,8 +5,8 @@
 export default {
   title: 'Example Component Catalogue',
   registryDir: './registry',
-  outDir: './dist/catalogue',
-  basePath: '/',
+  outDir: '../../docs/demo',
+  basePath: '/component-catalogue/demo/',
   port: 5173,
   components: {
     entry: './src/components/index.ts',

@@ -7,6 +7,8 @@ title: Component Catalogue
 
 An LLM-first developer tool for generating Component Catalogues with three modes: **Catalogue** (component inventory with variants and docs), **Playground** (live prop editing with HTML output), and **Harness** (deterministic routes for Playwright testing).
 
+**[View Live Demo](./demo/)** - Try the catalogue with example components.
+
 ## Features
 
 - **Registry-based** - JSON files define components and scenarios

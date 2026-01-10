@@ -68,6 +68,10 @@ This creates:
 | `catalogue test` | Run visual regression tests |
 | `catalogue new <id>` | Create new component |
 
+## Demo
+
+**[Live Demo](https://adieyal.github.io/component-catalogue/demo/)** - Try the catalogue with example components.
+
 ## Documentation
 
 Full documentation: https://adieyal.github.io/component-catalogue/
