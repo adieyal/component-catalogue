@@ -325,9 +325,11 @@ test-results/
 
   if (options.withClaude) {
     console.log(`  Claude Code skills installed. Available commands:`);
-    console.log(pc.gray(`     /new-component <id>     - Create a new component`));
+    console.log(pc.gray(`     /new-component <id>       - Create a new component`));
     console.log(pc.gray(`     /new-scenario <id> <name> - Add a scenario`));
-    console.log(pc.gray(`     /document-component <id> - Generate docs\n`));
+    console.log(pc.gray(`     /document-component <id>  - Generate docs`));
+    console.log(pc.gray(`     /migrate-library [path]   - Migrate existing library`));
+    console.log(pc.gray(`     /setup-tokens [path]      - Configure design tokens\n`));
   }
 }
 
@@ -522,6 +524,160 @@ Generate or improve documentation for a component by analyzing its source code.
 8. If saving, write to \`registry/components/<id>/docs.md\`.
 
 9. Suggest creating scenarios for any documented states/variants not yet covered.
+`,
+    'migrate-library.md': `# Migrate Existing Component Library
+
+Guide migration of an existing component library to use the catalogue.
+
+## Arguments
+
+- \`$ARGUMENTS\` - Optional: path to components directory (e.g., \`src/components\`)
+
+## Instructions
+
+Follow this phased approach. Do NOT try to "port everything" at once.
+
+### Phase 1: Assess the Library
+
+1. If \`$ARGUMENTS\` provided, scan that directory. Otherwise, look for common patterns:
+   - \`src/components/\`
+   - \`lib/components/\`
+   - \`packages/*/src/\`
+
+2. List all components found (custom elements, web components, or framework components).
+
+3. Check how components are currently registered:
+   - Side-effect registration on import?
+   - Manual \`customElements.define()\` calls?
+
+4. Check for existing: design tokens, theme support, documentation, demo pages.
+
+5. Report findings to user before proceeding.
+
+### Phase 2: Create Registration Entrypoint
+
+Create \`src/register-all.ts\` that imports all components:
+
+\`\`\`typescript
+import './components/button/button';
+import './components/card/card';
+\`\`\`
+
+Update \`catalogue.config.ts\` to point to this entrypoint.
+
+### Phase 3: Generate Seed Registry
+
+For EACH component, create minimal registry files:
+- \`registry/components/<id>/component.json\`
+- \`registry/components/<id>/scenarios/default.json\`
+- \`registry/components/<id>/docs.md\`
+
+Rules: 1 scenario per component is enough initially. Use default props.
+
+### Phase 4: Add Critical Variants (2-5 per component)
+
+- Default/primary state
+- Disabled/loading (if applicable)
+- Dense case (long labels, overflow)
+- Responsive stress (narrow container)
+
+Do NOT create scenarios for every prop combination.
+
+### Phase 5: Establish Hierarchy
+
+- \`standalone\` - User-facing components
+- \`subcomponent\` - Internal pieces (add \`parentId\`)
+- \`feature\` - Complex composites
+
+### Phase 6: Validate
+
+Run \`npx catalogue validate\` and \`npx catalogue dev\`.
+
+### Migration Tips
+
+**Components requiring app context:** Create wrapper scenarios that provide context.
+
+**Components that fetch data:** Add prop to accept data directly. Scenarios must NOT make network calls.
+
+**Container queries:** Recommend \`@container\` for component internals, \`@media\` for page layout. The catalogue resizer tests container width, not viewport.
+
+### What "Done" Looks Like
+
+- Every component has a primary scenario
+- Key components have 3-5 variants
+- Playground works for top 20% of components
+- Old demo pages can be deleted
+`,
+    'setup-tokens.md': `# Setup Design Tokens
+
+Configure design tokens for the catalogue so components render with correct styling.
+
+## Arguments
+
+- \`$ARGUMENTS\` - Optional: path to tokens file (e.g., \`src/tokens/tokens.css\`)
+
+## Instructions
+
+### Step 1: Identify Token Source
+
+Search for: \`**/tokens.css\`, \`**/variables.css\`, \`**/theme.css\`, \`**/design-tokens.json\`
+
+Ask user to confirm the correct path.
+
+### Step 2: Identify Themes
+
+Check for:
+- Separate files: \`tokens-light.css\`, \`tokens-dark.css\`
+- Selectors: \`[data-theme="dark"]\`, \`.dark-theme\`
+
+### Step 3: Update Configuration
+
+**Single theme:**
+\`\`\`typescript
+export default {
+  themes: {
+    tokenCss: './src/tokens/tokens.css',
+  }
+}
+\`\`\`
+
+**Multiple themes:**
+\`\`\`typescript
+export default {
+  themes: {
+    default: 'light',
+    available: ['light', 'dark'],
+    tokenCss: {
+      light: './src/tokens/tokens-light.css',
+      dark: './src/tokens/tokens-dark.css',
+    }
+  }
+}
+\`\`\`
+
+### Step 4: Scope Decision
+
+**Model A - Global tokens (recommended):** Tokens apply to entire document.
+
+**Model B - Scoped tokens:** Tokens apply only inside preview frame. Better if tokens use generic names (\`--text\`, \`--bg\`).
+
+### Step 5: Container Query Setup
+
+Ensure preview frame has:
+\`\`\`css
+.preview-frame {
+  container-type: inline-size;
+}
+\`\`\`
+
+Tell user: "Components should use \`@container\` queries for internal responsiveness, not \`@media\` queries."
+
+### Step 6: Verify
+
+1. Run \`npx catalogue dev\`
+2. Check components render with correct colors, typography, spacing
+3. Toggle themes and verify switching works
+4. Resize preview frame and verify container queries respond
 `,
   };
 

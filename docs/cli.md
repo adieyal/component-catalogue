@@ -81,6 +81,8 @@ When initialized with `--with-claude`, these skills are available:
 | `/new-component <id>` | Create a new component with registry files and source |
 | `/new-scenario <id> <name>` | Add a scenario to an existing component |
 | `/document-component <id>` | Generate documentation from source code |
+| `/migrate-library [path]` | Migrate an existing component library |
+| `/setup-tokens [path]` | Configure design tokens and themes |
 
 ---
 
