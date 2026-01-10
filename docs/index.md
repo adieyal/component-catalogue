@@ -19,14 +19,14 @@ An LLM-first developer tool for generating Component Catalogues with three modes
 ## Quick Start
 
 ```bash
-# Install in your project
-npm install @clearforest/catalogue-cli @clearforest/catalogue-core
+# Install from GitHub (npm publishing not yet available)
+npm install github:adieyal/component-catalogue
 
-# Create a new component
-npx catalogue new my-button --title "My Button"
+# Initialize a new catalogue
+npx catalogue init --name "My Components"
 
 # Start the dev server
-npx catalogue dev
+npm run catalogue
 ```
 
 ## Documentation

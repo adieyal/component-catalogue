@@ -16,17 +16,29 @@ A framework-agnostic tool for documenting and testing Web Components. Define com
 - `@clearforest/catalogue-core` - Runtime UI shell and rendering engine
 - `@clearforest/catalogue-cli` - CLI for development, building, and testing
 
+## Installation
+
+> **Note:** npm publishing is not yet available. Install directly from GitHub.
+
+```bash
+# Using npm
+npm install github:adieyal/component-catalogue
+
+# Using pnpm
+pnpm add github:adieyal/component-catalogue
+
+# Pin to a specific commit (recommended)
+npm install github:adieyal/component-catalogue#<commit-sha>
+```
+
 ## Quick Start
 
 ```bash
 # Create a new directory
 mkdir my-components && cd my-components
 
-# Initialize the catalogue
-npx @clearforest/catalogue-cli init --name "My Components"
-
-# Install dependencies
-npm install @clearforest/catalogue-cli @clearforest/catalogue-core
+# Initialize the catalogue (add --with-claude for Claude Code skills)
+npx github:adieyal/component-catalogue init --name "My Components"
 
 # Start the dev server
 npm run catalogue

@@ -10,6 +10,24 @@ title: Installation
 - Node.js 23.0.0 or higher
 - pnpm, npm, or yarn
 
+## Install from GitHub
+
+> **Note:** npm publishing is not yet available. Install directly from GitHub.
+
+```bash
+# Using npm
+npm install github:adieyal/component-catalogue
+
+# Using pnpm
+pnpm add github:adieyal/component-catalogue
+
+# Using yarn
+yarn add github:adieyal/component-catalogue
+
+# Pin to a specific commit (recommended for stability)
+npm install github:adieyal/component-catalogue#<commit-sha>
+```
+
 ## Quick Start
 
 The fastest way to get started is with the `init` command:
@@ -19,10 +37,7 @@ The fastest way to get started is with the `init` command:
 mkdir my-components && cd my-components
 
 # Initialize the catalogue (add --with-claude for Claude Code skills)
-npx @clearforest/catalogue-cli init --name "My Components"
-
-# Install dependencies
-npm install @clearforest/catalogue-cli @clearforest/catalogue-core
+npx github:adieyal/component-catalogue init --name "My Components"
 
 # Start the dev server
 npm run catalogue
@@ -39,17 +54,10 @@ This creates:
 
 If you prefer to set up manually:
 
-### Install Packages
+### Install Package
 
 ```bash
-# Using pnpm
-pnpm add @clearforest/catalogue-cli @clearforest/catalogue-core
-
-# Using npm
-npm install @clearforest/catalogue-cli @clearforest/catalogue-core
-
-# Using yarn
-yarn add @clearforest/catalogue-cli @clearforest/catalogue-core
+npm install github:adieyal/component-catalogue
 ```
 
 ### Create Configuration
@@ -120,6 +128,21 @@ npx catalogue dev
     "catalogue:test": "catalogue test"
   }
 }
+```
+
+## Local Development (Linking)
+
+If you're developing the catalogue tool alongside your project:
+
+```bash
+# Clone the catalogue repo
+git clone https://github.com/adieyal/component-catalogue.git
+
+# In your project, link to the local clone
+npm install ../component-catalogue
+
+# Or use pnpm link
+pnpm link ../component-catalogue
 ```
 
 ## Next Steps
