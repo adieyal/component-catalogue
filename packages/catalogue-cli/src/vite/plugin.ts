@@ -62,8 +62,14 @@ export function cataloguePlugin(options: CataloguePluginOptions): Plugin {
       if (id === RESOLVED_VIRTUAL_REGISTRY_ID) {
         const data = loadRegistryFiles({ registryPath: config.registryPath });
 
+        // Include categories from config in registry data
+        const registryData = {
+          ...data,
+          categories: config.categories,
+        };
+
         return `
-          export const registryData = ${JSON.stringify(data)};
+          export const registryData = ${JSON.stringify(registryData)};
           export const config = ${JSON.stringify({
             title: config.title,
             basePath: config.basePath,
@@ -181,9 +187,77 @@ export function createHtmlTemplate(config: ResolvedConfig): string {
     }
 
     .catalogue-component-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .catalogue-component-list--flat {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+
+    .catalogue-expand-toggle {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+      border: 1px solid var(--catalogue-border);
+      border-radius: 0.375rem;
+      background: var(--catalogue-bg);
+      color: var(--catalogue-text);
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .catalogue-expand-toggle:hover {
+      background: var(--catalogue-code-bg);
+    }
+
+    .catalogue-category-section {
+      border: 1px solid var(--catalogue-border);
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+
+    .catalogue-category-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem 1.25rem;
+      background: var(--catalogue-code-bg);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .catalogue-category-header::-webkit-details-marker {
+      display: none;
+    }
+
+    .catalogue-category-header::before {
+      content: '▶';
+      font-size: 0.75rem;
+      transition: transform 0.2s;
+    }
+
+    .catalogue-category-section[open] .catalogue-category-header::before {
+      transform: rotate(90deg);
+    }
+
+    .catalogue-category-label {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .catalogue-category-count {
+      font-size: 0.875rem;
+      color: var(--catalogue-text);
+      opacity: 0.6;
+    }
+
+    .catalogue-category-content {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 1.5rem;
+      padding: 1.5rem;
     }
 
     .catalogue-component-card {
@@ -874,7 +948,7 @@ export function createHtmlTemplate(config: ResolvedConfig): string {
 </head>
 <body>
   <div id="app"></div>
-  <script type="module" src="@catalogue/entry.ts"></script>
+  <script type="module" src="/@catalogue/entry.ts"></script>
 </body>
 </html>`;
 }

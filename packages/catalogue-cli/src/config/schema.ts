@@ -4,9 +4,32 @@
 
 import { z } from 'zod';
 
+export const CategoryDefinitionSchema = z.object({
+  /** Unique category identifier (kebab-case) */
+  id: z.string().min(1).regex(/^[a-z][a-z0-9-]*$/, {
+    message: 'Category ID must be kebab-case starting with a letter'
+  }),
+  /** Human-readable label */
+  label: z.string().min(1),
+  /** Optional description */
+  description: z.string().optional(),
+});
+
+export type CategoryDefinition = z.infer<typeof CategoryDefinitionSchema>;
+
+export const CategoriesConfigSchema = z.object({
+  /** Category definitions */
+  items: z.array(CategoryDefinitionSchema).default([]),
+  /** Label for uncategorised components */
+  uncategorisedLabel: z.string().optional().default('Other'),
+});
+
 export const CatalogueConfigSchema = z.object({
   /** Title for the catalogue */
   title: z.string().optional().default('Component Catalogue'),
+
+  /** Category configuration */
+  categories: CategoriesConfigSchema.optional().default({ items: [], uncategorisedLabel: 'Other' }),
 
   /** Path to the registry directory (relative to config) */
   registryDir: z.string().optional().default('./registry'),

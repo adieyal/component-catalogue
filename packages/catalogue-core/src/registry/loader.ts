@@ -1,6 +1,6 @@
 import { validateComponent, validateScenario, validateExample } from '../schemas/index.js';
 import type { Component, Scenario } from '../schemas/index.js';
-import type { Registry, RegistryComponent, RegistryScenario, RegistryExample, ValidationError } from './types.js';
+import type { Registry, RegistryComponent, RegistryScenario, RegistryExample, ValidationError, CategoriesConfig, CategoryDefinition } from './types.js';
 
 /**
  * Registry loader for the component catalogue.
@@ -21,6 +21,7 @@ export interface RawRegistryData {
     filePath: string;
     data: unknown;
   }>;
+  categories?: CategoriesConfig;
 }
 
 export interface LoadResult {
@@ -106,8 +107,13 @@ export function loadRegistry(raw: RawRegistryData): LoadResult {
     }
   }
 
+  const categories: CategoriesConfig = raw.categories ?? {
+    items: [],
+    uncategorisedLabel: 'Other',
+  };
+
   return {
-    registry: { components, scenarios, examples },
+    registry: { components, scenarios, examples, categories },
     errors,
   };
 }
@@ -120,6 +126,7 @@ export function createEmptyRegistry(): Registry {
     components: new Map(),
     scenarios: new Map(),
     examples: new Map(),
+    categories: { items: [], uncategorisedLabel: 'Other' },
   };
 }
 
@@ -196,4 +203,48 @@ export function searchComponents(
 
       return true;
     });
+}
+
+export interface GroupedComponents {
+  /** Category definition, or null for uncategorised */
+  category: CategoryDefinition | null;
+  /** Components in this category */
+  components: RegistryComponent[];
+}
+
+/**
+ * Group standalone components by category.
+ */
+export function getComponentsByCategory(registry: Registry): GroupedComponents[] {
+  const standalone = getStandaloneComponents(registry);
+  const categorised = new Map<string, RegistryComponent[]>();
+  const uncategorised: RegistryComponent[] = [];
+
+  for (const component of standalone) {
+    if (component.category) {
+      if (!categorised.has(component.category)) {
+        categorised.set(component.category, []);
+      }
+      categorised.get(component.category)!.push(component);
+    } else {
+      uncategorised.push(component);
+    }
+  }
+
+  const result: GroupedComponents[] = [];
+
+  // Add categories in defined order
+  for (const cat of registry.categories.items) {
+    const components = categorised.get(cat.id) || [];
+    if (components.length > 0) {
+      result.push({ category: cat, components });
+    }
+  }
+
+  // Add uncategorised at end
+  if (uncategorised.length > 0) {
+    result.push({ category: null, components: uncategorised });
+  }
+
+  return result;
 }

@@ -3,6 +3,7 @@
   "title": "Alert Box",
   "status": "beta",
   "kind": "standalone",
+  "category": "feedback",
   "description": "TODO: Add description for Alert Box",
   "tags": [],
   "exports": {

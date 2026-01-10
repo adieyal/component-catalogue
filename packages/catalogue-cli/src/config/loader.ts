@@ -90,6 +90,10 @@ export async function loadConfig(options: LoadConfigOptions = {}): Promise<Resol
 export function createDefaultConfig(): CatalogueConfig {
   return {
     title: 'Component Catalogue',
+    categories: {
+      items: [],
+      uncategorisedLabel: 'Other',
+    },
     registryDir: './registry',
     outDir: './dist/catalogue',
     basePath: '/',

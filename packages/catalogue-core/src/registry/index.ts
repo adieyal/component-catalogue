@@ -6,6 +6,8 @@ export type {
   RegistryLoader,
   ValidationError,
   ValidationResult,
+  CategoryDefinition,
+  CategoriesConfig,
 } from './types.js';
 
 export {
@@ -14,8 +16,10 @@ export {
   getStandaloneComponents,
   getSubcomponents,
   searchComponents,
+  getComponentsByCategory,
   type RawRegistryData,
   type LoadResult,
+  type GroupedComponents,
 } from './loader.js';
 
 export {

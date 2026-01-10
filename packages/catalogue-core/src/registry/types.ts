@@ -4,6 +4,22 @@ import type { Component, Scenario } from '../schemas/index.js';
  * Registry types for the component catalogue.
  */
 
+export interface CategoryDefinition {
+  /** Unique category identifier (kebab-case) */
+  id: string;
+  /** Human-readable label */
+  label: string;
+  /** Optional description */
+  description?: string;
+}
+
+export interface CategoriesConfig {
+  /** Category definitions */
+  items: CategoryDefinition[];
+  /** Label for uncategorised components */
+  uncategorisedLabel: string;
+}
+
 export interface RegistryComponent extends Component {
   /** Path to the component.json file */
   filePath: string;
@@ -30,6 +46,8 @@ export interface Registry {
   scenarios: Map<string, RegistryScenario>;
   /** All examples indexed by ID */
   examples: Map<string, RegistryExample>;
+  /** Category configuration */
+  categories: CategoriesConfig;
 }
 
 export interface RegistryLoader {

@@ -4,6 +4,14 @@
 
 export default {
   title: 'Example Component Catalogue',
+  categories: {
+    items: [
+      { id: 'forms', label: 'Forms & Inputs', description: 'Form controls and input components' },
+      { id: 'layout', label: 'Layout', description: 'Container and layout components' },
+      { id: 'feedback', label: 'Feedback', description: 'Alerts, notifications, and progress' },
+    ],
+    uncategorisedLabel: 'Other',
+  },
   registryDir: './registry',
   outDir: '../../docs/demo',
   basePath: '/component-catalogue/demo/',

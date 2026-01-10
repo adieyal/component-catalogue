@@ -51,6 +51,11 @@ export const ComponentSchema = z.object({
   /** Tags for search and filtering */
   tags: z.array(z.string()).optional(),
 
+  /** Category ID (must match a category defined in config) */
+  category: z.string().regex(/^[a-z][a-z0-9-]*$/, {
+    message: 'Category must be kebab-case starting with a letter'
+  }).optional(),
+
   /** Export configuration */
   exports: ComponentExportsSchema,
 

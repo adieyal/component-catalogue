@@ -3,6 +3,7 @@
   "title": "Button",
   "status": "stable",
   "kind": "standalone",
+  "category": "forms",
   "description": "A versatile button component with multiple variants and sizes.",
   "tags": ["form", "action", "interactive"],
   "exports": {

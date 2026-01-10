@@ -2,8 +2,8 @@
  * Landing page - Component list with search and filters.
  */
 
-import type { Registry, RegistryComponent } from '../../registry/index.js';
-import { searchComponents, getStandaloneComponents } from '../../registry/index.js';
+import type { Registry, RegistryComponent, GroupedComponents, CategoryDefinition } from '../../registry/index.js';
+import { searchComponents, getComponentsByCategory } from '../../registry/index.js';
 import { createNavLink } from '../router.js';
 
 export interface LandingPageOptions {
@@ -69,6 +69,19 @@ export function createLandingPage(options: LandingPageOptions): LandingPageEleme
   filterContainer.appendChild(kindFilter.container);
 
   controls.appendChild(filterContainer);
+
+  // Expand/Collapse toggle (only shown when categories exist)
+  const hasCategories = registry.categories.items.length > 0;
+  let expandCollapseToggle: HTMLButtonElement | null = null;
+
+  if (hasCategories) {
+    expandCollapseToggle = document.createElement('button');
+    expandCollapseToggle.className = 'catalogue-expand-toggle';
+    expandCollapseToggle.textContent = 'Collapse All';
+    expandCollapseToggle.setAttribute('data-expanded', 'true');
+    controls.appendChild(expandCollapseToggle);
+  }
+
   root.appendChild(controls);
 
   // Component list
@@ -97,27 +110,46 @@ export function createLandingPage(options: LandingPageOptions): LandingPageEleme
       kind: selectedKinds.length > 0 ? selectedKinds : undefined,
     };
 
-    let components: RegistryComponent[];
-
-    if (query || filters.status || filters.kind) {
-      components = searchComponents(registry, query, filters);
-    } else {
-      components = getStandaloneComponents(registry);
-    }
+    const isFiltering = !!(query || filters.status || filters.kind);
 
     componentList.innerHTML = '';
 
-    if (components.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'catalogue-empty-state';
-      empty.textContent = 'No components found';
-      componentList.appendChild(empty);
-      return;
-    }
+    if (hasCategories && !isFiltering) {
+      // Grouped view by category
+      componentList.classList.remove('catalogue-component-list--flat');
+      const grouped = getComponentsByCategory(registry);
 
-    for (const component of components) {
-      const card = createComponentCard(component, onNavigate);
-      componentList.appendChild(card);
+      if (grouped.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'catalogue-empty-state';
+        empty.textContent = 'No components found';
+        componentList.appendChild(empty);
+        return;
+      }
+
+      for (const group of grouped) {
+        const section = createCategorySection(group, registry.categories.uncategorisedLabel, onNavigate);
+        componentList.appendChild(section);
+      }
+    } else {
+      // Flat view (filtering or no categories defined)
+      componentList.classList.add('catalogue-component-list--flat');
+      const components = isFiltering
+        ? searchComponents(registry, query, filters)
+        : getComponentsByCategory(registry).flatMap(g => g.components);
+
+      if (components.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'catalogue-empty-state';
+        empty.textContent = 'No components found';
+        componentList.appendChild(empty);
+        return;
+      }
+
+      for (const component of components) {
+        const card = createComponentCard(component, onNavigate);
+        componentList.appendChild(card);
+      }
     }
   };
 
@@ -134,6 +166,21 @@ export function createLandingPage(options: LandingPageOptions): LandingPageEleme
     cb.addEventListener('change', renderComponents);
   });
 
+  // Expand/Collapse toggle handler
+  if (expandCollapseToggle) {
+    expandCollapseToggle.addEventListener('click', () => {
+      const isExpanded = expandCollapseToggle!.getAttribute('data-expanded') === 'true';
+      const details = componentList.querySelectorAll<HTMLDetailsElement>('.catalogue-category-section');
+
+      details.forEach(d => {
+        d.open = !isExpanded;
+      });
+
+      expandCollapseToggle!.setAttribute('data-expanded', String(!isExpanded));
+      expandCollapseToggle!.textContent = isExpanded ? 'Expand All' : 'Collapse All';
+    });
+  }
+
   // Initial render
   renderComponents();
 
@@ -143,6 +190,52 @@ export function createLandingPage(options: LandingPageOptions): LandingPageEleme
     filterContainer,
     componentList,
   };
+}
+
+/**
+ * Create a category section with collapsible content.
+ */
+function createCategorySection(
+  group: GroupedComponents,
+  uncategorisedLabel: string,
+  onNavigate: (path: string) => void
+): HTMLDetailsElement {
+  const details = document.createElement('details');
+  details.className = 'catalogue-category-section';
+  details.open = true;
+
+  const summary = document.createElement('summary');
+  summary.className = 'catalogue-category-header';
+
+  const label = group.category?.label ?? uncategorisedLabel;
+
+  const labelSpan = document.createElement('span');
+  labelSpan.className = 'catalogue-category-label';
+  labelSpan.textContent = label;
+
+  const countSpan = document.createElement('span');
+  countSpan.className = 'catalogue-category-count';
+  countSpan.textContent = `(${group.components.length})`;
+
+  summary.appendChild(labelSpan);
+  summary.appendChild(countSpan);
+
+  if (group.category?.description) {
+    summary.title = group.category.description;
+  }
+
+  details.appendChild(summary);
+
+  const content = document.createElement('div');
+  content.className = 'catalogue-category-content';
+
+  for (const component of group.components) {
+    const card = createComponentCard(component, onNavigate);
+    content.appendChild(card);
+  }
+
+  details.appendChild(content);
+  return details;
 }
 
 /**

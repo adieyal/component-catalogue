@@ -121,7 +121,7 @@ export async function buildStatic(config: ResolvedConfig): Promise<void> {
   // Write temporary index.html pointing to the entry
   const indexPath = join(config.configDir, 'index.html');
   writeFileSync(indexPath, createHtmlTemplate(config).replace(
-    '@catalogue/entry.ts',
+    '/@catalogue/entry.ts',
     './.catalogue-entry.ts'
   ));
 
