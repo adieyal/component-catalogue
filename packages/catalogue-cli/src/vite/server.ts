@@ -10,6 +10,7 @@ import type { ResolvedConfig } from '../config/index.js';
 
 const VIRTUAL_ENTRY_ID = '@catalogue/entry.ts';
 const RESOLVED_VIRTUAL_ENTRY_ID = '\0' + VIRTUAL_ENTRY_ID;
+const VIRTUAL_ENTRY_PATH = '/@catalogue/entry.ts';
 
 /**
  * Create base Vite config for the catalogue.
@@ -30,8 +31,9 @@ function createViteConfig(config: ResolvedConfig, mode: 'development' | 'product
       cataloguePlugin({ config }),
       {
         name: 'catalogue-entry',
+        enforce: 'pre',
         resolveId(id) {
-          if (id === VIRTUAL_ENTRY_ID || id === '/@catalogue/entry.ts') {
+          if (id === VIRTUAL_ENTRY_ID || id === VIRTUAL_ENTRY_PATH || id.endsWith('@catalogue/entry.ts')) {
             return RESOLVED_VIRTUAL_ENTRY_ID;
           }
         },
@@ -55,8 +57,17 @@ function createViteConfig(config: ResolvedConfig, mode: 'development' | 'product
             next();
           });
         },
-        transformIndexHtml() {
-          return createHtmlTemplate(config);
+        // Only transform HTML in dev mode - production uses the written index.html
+        transformIndexHtml: {
+          order: 'pre',
+          handler(html, ctx) {
+            // In dev mode, return our template
+            if (ctx.server) {
+              return createHtmlTemplate(config);
+            }
+            // In build mode, don't transform - let Vite process the file as-is
+            return html;
+          },
         },
       },
     ],
@@ -66,11 +77,6 @@ function createViteConfig(config: ResolvedConfig, mode: 'development' | 'product
     build: {
       outDir: config.outPath,
       emptyOutDir: true,
-      rollupOptions: {
-        input: {
-          main: 'index.html',
-        },
-      },
     },
     ...(config.vite || {}),
   };
@@ -94,7 +100,7 @@ export async function startDevServer(config: ResolvedConfig): Promise<void> {
 export async function buildStatic(config: ResolvedConfig): Promise<void> {
   const viteConfig = createViteConfig(config, 'production');
 
-  // Generate index.html for build
+  // Generate index.html and entry.ts for build
   const { writeFileSync, mkdirSync, existsSync } = await import('node:fs');
   const { join } = await import('node:path');
 
@@ -103,17 +109,30 @@ export async function buildStatic(config: ResolvedConfig): Promise<void> {
     mkdirSync(config.configDir, { recursive: true });
   }
 
-  // Write temporary index.html
+  // Resolve components entry
+  const componentsEntry = config.components?.entry
+    ? resolve(config.configDir, config.components.entry)
+    : resolve(config.configDir, './src/components/index.ts');
+
+  // Write temporary entry.ts that will be bundled
+  const entryPath = join(config.configDir, '.catalogue-entry.ts');
+  writeFileSync(entryPath, entryTemplate.replace('{{COMPONENTS_ENTRY}}', componentsEntry));
+
+  // Write temporary index.html pointing to the entry
   const indexPath = join(config.configDir, 'index.html');
-  writeFileSync(indexPath, createHtmlTemplate(config));
+  writeFileSync(indexPath, createHtmlTemplate(config).replace(
+    '@catalogue/entry.ts',
+    './.catalogue-entry.ts'
+  ));
 
   try {
     await viteBuild(viteConfig);
   } finally {
-    // Clean up temporary index.html
+    // Clean up temporary files
     const { unlinkSync } = await import('node:fs');
     try {
       unlinkSync(indexPath);
+      unlinkSync(entryPath);
     } catch {
       // Ignore cleanup errors
     }

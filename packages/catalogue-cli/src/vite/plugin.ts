@@ -874,7 +874,7 @@ export function createHtmlTemplate(config: ResolvedConfig): string {
 </head>
 <body>
   <div id="app"></div>
-  <script type="module" src="/@catalogue/entry.ts"></script>
+  <script type="module" src="@catalogue/entry.ts"></script>
 </body>
 </html>`;
 }
