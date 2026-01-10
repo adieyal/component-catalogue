@@ -10,7 +10,36 @@ title: Installation
 - Node.js 23.0.0 or higher
 - pnpm, npm, or yarn
 
-## Install Packages
+## Quick Start
+
+The fastest way to get started is with the `init` command:
+
+```bash
+# Create a new directory for your project
+mkdir my-components && cd my-components
+
+# Initialize the catalogue
+npx @clearforest/catalogue-cli init --name "My Components"
+
+# Install dependencies
+npm install @clearforest/catalogue-cli @clearforest/catalogue-core
+
+# Start the dev server
+npm run catalogue
+```
+
+This creates:
+- `catalogue.config.ts` - Configuration file
+- `registry/` - Component registry with a sample button
+- `src/components/` - Component source files
+- `tsconfig.json` - TypeScript configuration
+- `package.json` scripts
+
+## Manual Setup
+
+If you prefer to set up manually:
+
+### Install Packages
 
 ```bash
 # Using pnpm
@@ -23,7 +52,7 @@ npm install @clearforest/catalogue-cli @clearforest/catalogue-core
 yarn add @clearforest/catalogue-cli @clearforest/catalogue-core
 ```
 
-## Create Configuration
+### Create Configuration
 
 Create `catalogue.config.ts` in your project root:
 
@@ -51,7 +80,7 @@ export default {
 };
 ```
 
-## Create Directory Structure
+### Create Directory Structure
 
 ```bash
 mkdir -p registry/components
@@ -59,7 +88,7 @@ mkdir -p registry/examples
 mkdir -p src/components
 ```
 
-## Create Component Entry Point
+### Create Component Entry Point
 
 Create `src/components/index.ts`:
 
@@ -84,7 +113,7 @@ npx catalogue dev
 ```json
 {
   "scripts": {
-    "catalogue:dev": "catalogue dev",
+    "catalogue": "catalogue dev",
     "catalogue:build": "catalogue build",
     "catalogue:preview": "catalogue preview",
     "catalogue:validate": "catalogue validate",

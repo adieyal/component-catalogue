@@ -15,6 +15,54 @@ npm install @clearforest/catalogue-cli
 
 ## Commands
 
+### catalogue init
+
+Initialize a new component catalogue in the current directory.
+
+```bash
+catalogue init [options]
+```
+
+| Option | Description |
+|--------|-------------|
+| `-n, --name <name>` | Project name |
+| `-f, --force` | Overwrite existing files |
+
+**Examples:**
+
+```bash
+# Initialize with defaults
+catalogue init
+
+# With custom name
+catalogue init --name "My Design System"
+
+# Force overwrite existing config
+catalogue init --force
+```
+
+**Creates:**
+
+```
+├── catalogue.config.ts
+├── tsconfig.json
+├── .gitignore
+├── registry/
+│   └── components/
+│       └── sample-button/
+│           ├── component.json
+│           ├── docs.md
+│           └── scenarios/
+│               └── default.json
+├── src/
+│   └── components/
+│       ├── index.ts
+│       └── sample-button.ts
+└── screenshots/
+```
+
+---
+
 ### catalogue dev
 
 Start the development server with hot reload.

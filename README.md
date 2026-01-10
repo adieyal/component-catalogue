@@ -19,23 +19,17 @@ A framework-agnostic tool for documenting and testing Web Components. Define com
 ## Quick Start
 
 ```bash
+# Create a new directory
+mkdir my-components && cd my-components
+
+# Initialize the catalogue
+npx @clearforest/catalogue-cli init --name "My Components"
+
+# Install dependencies
 npm install @clearforest/catalogue-cli @clearforest/catalogue-core
-```
 
-Create a config file `catalogue.config.ts`:
-
-```typescript
-export default {
-  name: 'My Components',
-  registryDir: './registry',
-  componentLoader: () => import('./src/components'),
-};
-```
-
-Start the dev server:
-
-```bash
-npx catalogue dev
+# Start the dev server
+npm run catalogue
 ```
 
 ## Creating Components
@@ -54,6 +48,7 @@ This creates:
 
 | Command | Description |
 |---------|-------------|
+| `catalogue init` | Initialize new catalogue |
 | `catalogue dev` | Start development server |
 | `catalogue build` | Build static site |
 | `catalogue preview` | Preview built site |

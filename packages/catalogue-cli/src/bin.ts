@@ -9,6 +9,7 @@ import { preview } from './commands/preview.js';
 import { validate } from './commands/validate.js';
 import { test } from './commands/test.js';
 import { newComponent } from './commands/new.js';
+import { init } from './commands/init.js';
 
 const cli = cac('catalogue');
 
@@ -79,6 +80,17 @@ cli
       title: options.title,
       status: options.status,
       kind: options.kind,
+    });
+  });
+
+cli
+  .command('init', 'Initialize a new component catalogue')
+  .option('-n, --name <name>', 'Project name')
+  .option('-f, --force', 'Overwrite existing files')
+  .action((options) => {
+    init({
+      name: options.name,
+      force: options.force,
     });
   });
 
