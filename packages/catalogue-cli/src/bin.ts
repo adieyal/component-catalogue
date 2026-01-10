@@ -87,10 +87,12 @@ cli
   .command('init', 'Initialize a new component catalogue')
   .option('-n, --name <name>', 'Project name')
   .option('-f, --force', 'Overwrite existing files')
+  .option('--with-claude', 'Install Claude Code skills')
   .action((options) => {
     init({
       name: options.name,
       force: options.force,
+      withClaude: options.withClaude,
     });
   });
 

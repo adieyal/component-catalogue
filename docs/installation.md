@@ -18,7 +18,7 @@ The fastest way to get started is with the `init` command:
 # Create a new directory for your project
 mkdir my-components && cd my-components
 
-# Initialize the catalogue
+# Initialize the catalogue (add --with-claude for Claude Code skills)
 npx @clearforest/catalogue-cli init --name "My Components"
 
 # Install dependencies

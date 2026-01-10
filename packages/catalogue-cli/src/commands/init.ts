@@ -1,10 +1,12 @@
-import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
+import { resolve, join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import pc from 'picocolors';
 
 export interface InitOptions {
   name?: string;
   force?: boolean;
+  withClaude?: boolean;
 }
 
 export async function init(options: InitOptions = {}): Promise<void> {
@@ -288,6 +290,30 @@ test-results/
     console.log(pc.green(`  Created .gitignore`));
   }
 
+  // Install Claude Code skills if requested
+  if (options.withClaude) {
+    const claudeSkillsDir = resolve(cwd, '.claude/skills');
+    mkdirSync(claudeSkillsDir, { recursive: true });
+
+    // Get the package's skills directory
+    const __filename = fileURLToPath(import.meta.url);
+    const __dirname = dirname(__filename);
+    const packageSkillsDir = resolve(__dirname, '../../skills');
+
+    if (existsSync(packageSkillsDir)) {
+      const skillFiles = readdirSync(packageSkillsDir).filter(f => f.endsWith('.md'));
+      for (const file of skillFiles) {
+        const content = readFileSync(resolve(packageSkillsDir, file), 'utf-8');
+        writeFileSync(resolve(claudeSkillsDir, file), content);
+      }
+      console.log(pc.green(`  Created .claude/skills/ (${skillFiles.length} skills)`));
+    } else {
+      // Fallback: embed skills directly
+      installEmbeddedSkills(claudeSkillsDir);
+      console.log(pc.green(`  Created .claude/skills/`));
+    }
+  }
+
   console.log(pc.cyan(`\n✓ Component catalogue initialized!\n`));
   console.log(`Next steps:\n`);
   console.log(`  1. Install dependencies:`);
@@ -296,4 +322,210 @@ test-results/
   console.log(pc.gray(`     npm run catalogue\n`));
   console.log(`  3. Create your first component:`);
   console.log(pc.gray(`     npx catalogue new my-component\n`));
+
+  if (options.withClaude) {
+    console.log(`  Claude Code skills installed. Available commands:`);
+    console.log(pc.gray(`     /new-component <id>     - Create a new component`));
+    console.log(pc.gray(`     /new-scenario <id> <name> - Add a scenario`));
+    console.log(pc.gray(`     /document-component <id> - Generate docs\n`));
+  }
+}
+
+function installEmbeddedSkills(skillsDir: string): void {
+  const skills: Record<string, string> = {
+    'new-component.md': `# Create New Component
+
+Create a new component entry in the catalogue registry.
+
+## Arguments
+
+- \`$ARGUMENTS\` - Component ID (kebab-case, e.g., \`user-avatar\`)
+
+## Instructions
+
+1. Parse the component ID from \`$ARGUMENTS\`. If empty, ask the user for a component ID (must be kebab-case).
+
+2. Derive the component title by converting kebab-case to Title Case (e.g., \`user-avatar\` → \`User Avatar\`).
+
+3. Ask the user:
+   - What is the component's purpose/description?
+   - What status? (stable, beta, deprecated) - default: beta
+   - What kind? (standalone, subcomponent, feature) - default: standalone
+   - What tags apply? (e.g., form, layout, navigation, feedback)
+
+4. Create the directory structure:
+   - \`registry/components/<id>/\`
+   - \`registry/components/<id>/scenarios/\`
+
+5. Create \`registry/components/<id>/component.json\`:
+
+\`\`\`json
+{
+  "id": "<component-id>",
+  "title": "<Component Title>",
+  "status": "<status>",
+  "kind": "<kind>",
+  "description": "<description>",
+  "tags": [<tags>],
+  "playground": {
+    "primaryScenarioId": "<component-id>-default"
+  }
+}
+\`\`\`
+
+6. Create \`registry/components/<id>/docs.md\`:
+
+\`\`\`markdown
+# <Component Title>
+
+<description>
+
+## Usage
+
+\\<\\<component-id>>\\</\\<component-id>>
+
+## Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+
+## Slots
+
+| Slot | Description |
+|------|-------------|
+| default | Main content |
+\`\`\`
+
+7. Create \`registry/components/<id>/scenarios/default.json\`:
+
+\`\`\`json
+{
+  "id": "<component-id>-default",
+  "componentId": "<component-id>",
+  "title": "Default",
+  "description": "Default appearance",
+  "render": {
+    "element": "<component-id>",
+    "slots": {
+      "default": "Content"
+    }
+  }
+}
+\`\`\`
+
+8. Create \`src/components/<id>.ts\` with a Web Component class:
+   - Class name: PascalCase version of the ID (e.g., \`user-avatar\` → \`UserAvatar\`)
+   - Use Shadow DOM with \`mode: 'open'\`
+   - Include basic styles and a slot
+
+9. Update \`src/components/index.ts\` to add:
+\`\`\`typescript
+export * from './<component-id>.js';
+\`\`\`
+
+10. Run \`npx catalogue validate\` to verify.
+
+11. Tell the user what was created and suggest:
+    - Adding properties to the component
+    - Creating more scenarios
+    - Updating the docs
+`,
+    'new-scenario.md': `# Create New Scenario
+
+Add a new scenario to an existing component.
+
+## Arguments
+
+- \`$ARGUMENTS\` - Format: \`<component-id> <scenario-name>\` (e.g., \`button disabled\`)
+
+## Instructions
+
+1. Parse arguments from \`$ARGUMENTS\`:
+   - First word: component ID
+   - Remaining words: scenario name
+   - If missing, ask the user for component ID and scenario name
+
+2. Verify the component exists at \`registry/components/<component-id>/component.json\`. If not, list available components and ask user to choose.
+
+3. Generate scenario ID: \`<component-id>-<scenario-name-kebab>\` (e.g., \`button-disabled\`)
+
+4. Ask the user:
+   - Brief description of this scenario
+   - What attributes/properties should be set?
+   - What slot content should be shown?
+   - Any custom viewport size? (optional)
+   - Any custom background color? (optional)
+
+5. Create \`registry/components/<component-id>/scenarios/<scenario-name-kebab>.json\`:
+
+\`\`\`json
+{
+  "id": "<scenario-id>",
+  "componentId": "<component-id>",
+  "title": "<Scenario Title>",
+  "description": "<description>",
+  "render": {
+    "element": "<component-id>",
+    "attributes": {
+      // based on user input
+    },
+    "slots": {
+      "default": "<slot content>"
+    }
+  }
+}
+\`\`\`
+
+Include optional fields only if provided:
+- \`"viewport": { "width": <w>, "height": <h> }\`
+- \`"background": "<color>"\`
+
+6. Run \`npx catalogue validate\` to verify.
+
+7. Tell the user:
+   - Scenario created at \`registry/components/<id>/scenarios/<name>.json\`
+   - View it at \`http://localhost:5173/#/harness/<scenario-id>\`
+   - Suggest running \`npm run catalogue\` to see it
+`,
+    'document-component.md': `# Document Component
+
+Generate or improve documentation for a component by analyzing its source code.
+
+## Arguments
+
+- \`$ARGUMENTS\` - Component ID (e.g., \`button\`)
+
+## Instructions
+
+1. Parse component ID from \`$ARGUMENTS\`. If empty, list components in \`registry/components/\` and ask user to choose.
+
+2. Read the component source file at \`src/components/<id>.ts\` (or \`.js\`).
+
+3. Analyze the source code to extract:
+   - \`static observedAttributes\` → Properties
+   - Getter/setter pairs → Properties with types
+   - \`<slot>\` elements → Available slots
+   - \`this.dispatchEvent()\` calls → Events
+   - Any JSDoc comments
+
+4. Read existing docs at \`registry/components/<id>/docs.md\`.
+
+5. Read \`registry/components/<id>/component.json\` for title and description.
+
+6. Generate improved documentation with sections for Usage, Properties, Slots, Events, Examples, and Accessibility.
+
+7. Show the user the generated docs and ask if they want to:
+   - Replace existing docs entirely
+   - Merge with existing docs
+   - Just see the output without saving
+
+8. If saving, write to \`registry/components/<id>/docs.md\`.
+
+9. Suggest creating scenarios for any documented states/variants not yet covered.
+`,
+  };
+
+  for (const [filename, content] of Object.entries(skills)) {
+    writeFileSync(resolve(skillsDir, filename), content);
+  }
 }

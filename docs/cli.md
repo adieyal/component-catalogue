@@ -27,6 +27,7 @@ catalogue init [options]
 |--------|-------------|
 | `-n, --name <name>` | Project name |
 | `-f, --force` | Overwrite existing files |
+| `--with-claude` | Install Claude Code skills |
 
 **Examples:**
 
@@ -60,6 +61,26 @@ catalogue init --force
 │       └── sample-button.ts
 └── screenshots/
 ```
+
+With `--with-claude`, also creates:
+
+```
+├── .claude/
+│   └── skills/
+│       ├── new-component.md
+│       ├── new-scenario.md
+│       └── document-component.md
+```
+
+### Claude Code Skills
+
+When initialized with `--with-claude`, these skills are available:
+
+| Skill | Description |
+|-------|-------------|
+| `/new-component <id>` | Create a new component with registry files and source |
+| `/new-scenario <id> <name>` | Add a scenario to an existing component |
+| `/document-component <id>` | Generate documentation from source code |
 
 ---
 
