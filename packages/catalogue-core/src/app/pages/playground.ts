@@ -156,6 +156,9 @@ export function createPlaygroundPage(options: PlaygroundPageOptions): Playground
     onResize: (width, height) => {
       // Update dimension display is handled by resizer
     },
+    onFullScreenChange: (isFullScreen) => {
+      root.classList.toggle('catalogue-playground-fullscreen', isFullScreen);
+    },
   });
 
   const presets = createBreakpointPresets(resizer);

@@ -18,6 +18,8 @@ export interface ResizerOptions {
   maxHeight?: number;
   /** Callback when dimensions change */
   onResize?: (width: number, height: number) => void;
+  /** Callback when full screen mode changes */
+  onFullScreenChange?: (isFullScreen: boolean) => void;
   /** Enable smooth transitions for preset changes */
   animatePresets?: boolean;
 }
@@ -69,6 +71,7 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
     maxWidth = 2000,
     maxHeight = 2000,
     onResize,
+    onFullScreenChange,
     animatePresets = true,
   } = options;
 
@@ -139,6 +142,7 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
     if (isFullScreenMode) {
       isFullScreenMode = false;
       container.classList.remove('catalogue-resizer-fullscreen');
+      onFullScreenChange?.(false);
     }
 
     isResizing = true;
@@ -206,6 +210,8 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
 
   // Set size method with animation support
   const setSize = (width: number | 'full', height: number | 'full', animate = animatePresets) => {
+    const wasFullScreen = isFullScreenMode;
+
     if (width === 'full' || height === 'full') {
       // Full screen mode
       isFullScreenMode = true;
@@ -214,6 +220,11 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
       container.style.width = '100%';
       container.style.height = '100%';
       updateDimensionLabel();
+
+      // Notify if state changed
+      if (!wasFullScreen) {
+        onFullScreenChange?.(true);
+      }
 
       // Get actual dimensions after layout
       requestAnimationFrame(() => {
@@ -229,6 +240,11 @@ export function createResizer(options: ResizerOptions = {}): ResizerElements {
       container.style.height = `${height}px`;
       updateDimensionLabel();
       onResize?.(width, height);
+
+      // Notify if state changed
+      if (wasFullScreen) {
+        onFullScreenChange?.(false);
+      }
     }
   };
 
@@ -416,6 +432,60 @@ export function getResizerStyles(): string {
       background: var(--catalogue-primary, #3b82f6);
       border-color: var(--catalogue-primary, #3b82f6);
       color: #fff;
+    }
+
+    /* Full screen mode - hides sidebar and header */
+    .catalogue-playground-fullscreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1000;
+      background: var(--catalogue-bg, #fff);
+    }
+
+    .catalogue-playground-fullscreen .catalogue-playground-header,
+    .catalogue-playground-fullscreen .catalogue-playground-sidebar {
+      display: none;
+    }
+
+    .catalogue-playground-fullscreen .catalogue-playground-main {
+      height: 100%;
+    }
+
+    .catalogue-playground-fullscreen .catalogue-playground-preview-section {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .catalogue-playground-fullscreen .catalogue-resizer-wrapper {
+      flex: 1;
+      padding: 0;
+    }
+
+    .catalogue-playground-fullscreen .catalogue-resizer {
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    .catalogue-playground-fullscreen .catalogue-breakpoint-presets {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.95);
+      border-bottom: 1px solid var(--catalogue-border, #e0e0e0);
+    }
+
+    [data-theme="dark"] .catalogue-playground-fullscreen .catalogue-breakpoint-presets {
+      background: rgba(30, 30, 30, 0.95);
     }
   `;
 }
