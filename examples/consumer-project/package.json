@@ -13,7 +13,7 @@
   "dependencies": {
     "@clearforest/catalogue-cli": "workspace:*",
     "@clearforest/catalogue-core": "workspace:*",
-    "vite": "^5.4.21"
+    "vite": "^6.4.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.41.0",
